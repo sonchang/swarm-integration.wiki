@@ -30,6 +30,8 @@ Since new discovery mechanisms are being added (zookeeper was newly added since 
 
 **port** will be the listening port for the swarm server.
 
+Will likely extend **container** resource to include generic "constraint" specifications.
+
 ### TLS
 **cacert**, **cert**, and **key** can potentially be stored in the "data" field (I'll have to double check but I think since last week, I've seen some discussion were these certs and key should be the same used across all the docker daemons in the cluster)
 
