@@ -1,0 +1,53 @@
+## Background
+Swarm is basically a clustering solution for docker.  Different discovery mechanisms can be used to specify the list of docker daemons (etcd, consul, zookeeper, flat file, inline, or swarm's hosted service).  The swarm server basically acts as a proxy and multiplexer for the docker daemons in the cluster.  Using a scheduler and different resource constraint specifications, the swarm server decides which docker daemon to deploy a container to if possible.  It also wraps the existing docker API and commands introducing a couple new APIs and modifying some API responses.
+
+Although there are multiple discovery mechanisms, both the swarm server and agent must agree on the discovery service used.
+
+**Swarm agents** don’t need to be installed on the same host as the docker daemon it’s monitoring.  They basically register the docker daemon to the cluster using the same discovery mechanism (hosted discovery server, etcd, etc…) as the swarm server.  From empirical usage, it doesn't even look like the swarm agent needs to continue running.  It does take an optional heartbeat, except the loop for the heartbeat just constantly re-registers the docker daemon to the cluster.  However, I haven't seen any place where the docker daemon is de-registered from the cluster.
+
+**Swarm server** consults with the discovery service to monitor whether docker daemon nodes are up or down.
+
+## DB tables
+```
+start swarm_cluster
+ref host
+int port
+string discovery_spec
+end swarm_cluster
+
+map swarm_cluster host
+```
+
+Since new discovery mechanisms are being added (zookeeper was newly added since a week ago), we've kept the **discovery_spec** a generic string.  It will basically contain the same string after the --discovery in the command line.
+
+**port** will be the listening port for the swarm server.
+
+### TLS
+**cacert**, **cert**, and **key** can potentially be stored in the "data" field (I'll have to double check but I think since last week, I've seen some discussion were these certs and key should be the same used across all the docker daemons in the cluster)
+
+I'll have to revisit this again since last week, this feature wasn't working for me.  I've seen some pull requests that might have fixed this since.
+
+## API and workflow
+TODO
+
+## Swarm server deployment
+TODO
+
+## Use cases
+1) Precondition: No swarm cluster currently exists.  Swarm cluster is newly configured, deployed, and managed by rancher.
+TODO
+
+2) Precondition: Swarm cluster already exists.  Existing swarm cluster is specified in rancher.  Rancher imports cluster.
+TODO
+
+## Scheduler
+We continue to use the swarm scheduler for now and potentially plug in our own scheduler in the future if necessary.  (Once again, I've seen several discussions or pull requests around this area since last week).
+
+## Import feature
+We've decided this should be implemented in a subsequent phase.  But I don't think this should be very difficult.  The user would just have to provide the specifications for the swarm server (the most important part being the discovery mechanism used).  Cattle can then make a call to the swarm server:
+
+```
+$ swarm list --discovery ${discovery_spec}
+```
+
+to gather the list of docker daemons in the swarm cluster.  With the docker daemon information, we should be able to create the necessary rancher resources (TODO: Still need to investigate this more).
