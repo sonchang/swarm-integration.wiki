@@ -1,4 +1,4 @@
-Disclaimer: This is still a work in progress and is subject to change.
+_Disclaimer: This is still a work in progress and is subject to change._
 
 ## Background
 Swarm is basically a clustering solution for docker.  Different discovery mechanisms can be used to specify the list of docker daemons (etcd, consul, zookeeper, flat file, inline, or swarm's hosted service).  The swarm server basically acts as a proxy and multiplexer for the docker daemons in the cluster.  Using a scheduler and different resource constraint specifications, the swarm server decides which docker daemon to deploy a container to if possible.  It also wraps the existing docker API and commands introducing a couple new APIs and modifying some API responses.
@@ -37,26 +37,34 @@ _TBD: Extend "container" resource or add a new flag to it to specify the rancher
 ### TLS
 May potentially add these as nullable fields to "swarm_cluster" resource:
 
-*cacert
-*cert
-*key
+* cacert
+* cert
+* key
 
-(Last week, this feature wasn't working in swarm.  I've seen some pull request and discussions since.  I think the current plan is these certs and key should be the same used across all the docker daemons in the cluster.  TODO: I still need to look at how we handle certs and keys elsewhere in cattle).
+(Last week, this feature wasn't working in swarm.  I've seen some pull request and discussions around this area since.  I think the current plan is these certs and key should be the same used across all the docker daemons in the cluster.  TODO: I still need to look at how we handle certs and keys elsewhere in cattle).
 
 ## API and workflow
-TODO!
 
 /v1/swarmclusters
-* POST
-* DELETE
+* POST (precondition: a host needs to be created first.  deploys swarm server to host and starts it up)
+* DELETE (since a swarmcluster has a host, this will just delete the swarm cluster but keep the host.  it will also delete all the swarmclusterhostmaps associated with this swarmcluster)
 
 /v1/swarmclusterhostmaps
-* POST
-* DELETE
-
-
+* POST (basically the add host command.  registers docker daemon node to swarm server using the same discovery mechanism specified by swarmcluster)
+* DELETE (basically the remove host command.  de-registers docker daemon node from swarm server using the same discovery mechanism specified by swarmcluster)
 
 ## UI
+
+### Swarm cluster creation
+This really depends on how we want to do the UI.  API will still have to create a *host* first and then create a *swarmcluster*
+
+TBD: Do we want bulk registration (or updates) of swarm nodes?
+
+### Gathering data for displaying in UI
+
+TBD
+
+### Deploy container
 When we deploy a container on a host that is also a swarm server, we'll have to specify whether to:
 
 1) deploy to this specific host
@@ -66,19 +74,13 @@ When we deploy a container on a host that is also a swarm server, we'll have to 
 * Create **container** resource with optional constraint environment variable
 * Still execute "docker" like in #1, except with the -H parameter pointing to the swarm server
 
-TODO
-
 ## Swarm server deployment
 We will dockerize the swarm server and deploy it similar to the network agent. [TODO: Provide more details]
 
 ## Use cases
-1) Precondition: No swarm cluster currently exists.  Swarm cluster is newly configured, deployed, and managed by rancher.
+1) Precondition: Swarm cluster does not currently exist.  Swarm cluster is newly configured, deployed, and managed by rancher. [TODO: Provide more details]
 
-TODO
-
-2) Precondition: Swarm cluster already exists.  User will have to provide the specifications for the existing swarm cluster for rancher to import the cluster information.
-
-TODO
+2) Precondition: Swarm cluster already exists.  User will have to provide the specifications for the existing swarm cluster for rancher to import the cluster information.  See *Import feature* below.
 
 ## Scheduler
 We continue to use the swarm scheduler for now and potentially plug in our own scheduler in the future if necessary.  (Once again, I've seen several discussions or pull requests around this area since last week).
