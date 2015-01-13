@@ -82,11 +82,9 @@ We continue to use the swarm scheduler for now and potentially plug in our own s
 
 ## Failures and other scenarios
 
-### Swarm server goes down
-TODO
+Rancher agent will monitor the health of the swarm server and provide this information back to cattle.  This includes whether the swarm server is running or not and the current cluster definition (in case cluster definition is changed outside of rancher).
 
-### Swarm cluster changes beneath cattle
-Cattle will have to poll the swarm cluster periodically to pull in cluster changes
+TODO: Look at rancher-agent more closely including the "process_watcher"
 
 ## Import feature
 We've decided this should be implemented in a subsequent phase.  But I don't think this should be very difficult.  The user would just have to provide the specifications for the swarm server (the most important part being the discovery mechanism used).  Cattle can then make a call to the swarm server:
