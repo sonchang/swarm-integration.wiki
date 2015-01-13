@@ -13,7 +13,7 @@ https://discovery-stage.hub.docker.com/v1/clusters/0e9911cb7a8bf65d2f61fbe8b9d13
 
 The swarm agent take an optional heartbeat, except the loop for the heartbeat just constantly re-registers the docker daemon to the cluster.  I haven't seen any place where the docker daemon is de-registered from the cluster.  I haven't examined the code for the other discovery mechanisms yet.
 
-**Swarm server** consults with the discovery service to monitor whether docker daemon nodes are up or down.
+**Swarm server** obtains list of docker daemons from the discovery service and monitors whether docker daemon nodes are up or down.
 
 ## DB tables
 ```
@@ -26,11 +26,11 @@ end swarm_cluster
 map swarm_cluster host
 ```
 
-Since new discovery mechanisms are being added (zookeeper was newly added since a week ago), we've kept the **discovery_spec** a generic string.  It will basically contain the same string after the --discovery in the command line.
+Since new discovery mechanisms are being added (zookeeper was newly added since a week ago), we've kept the **discovery_spec** a generic string.  It will basically contain the same string after the _--discovery_ in the command line.
 
 **port** will be the listening port for the swarm server.
 
-Will likely extend **container** resource to include generic "constraint" specifications.
+TODO: Will likely create **swarm_container** resource that extends **container** resource to include generic "constraint" specifications.
 
 ### TLS
 **cacert**, **cert**, and **key** can potentially be stored in the "data" field (I'll have to double check but I think since last week, I've seen some discussion were these certs and key should be the same used across all the docker daemons in the cluster)
@@ -38,25 +38,41 @@ Will likely extend **container** resource to include generic "constraint" specif
 I'll have to revisit this again since last week, this feature wasn't working for me.  I've seen some pull requests that might have fixed this since.
 
 ## API and workflow
-TODO
+/v1/swarmclusters:
+* CREATE
+* DELETE
+
+/v1/swarmclusterhostmaps
+* CREATE
+* DELETE
+
+If we do a docker run on a host that is also a swarm server, we'll have to specify whether to run within that host or within the swarm cluster.  
 
 ## UI
 TODO
 
 ## Swarm server deployment
-TODO
+We will dockerize the swarm server and deploy it similar to the network agent. [TODO: Provide more details]
 
 ## Use cases
 1) Precondition: No swarm cluster currently exists.  Swarm cluster is newly configured, deployed, and managed by rancher.
 
 TODO
 
-2) Precondition: Swarm cluster already exists.  Existing swarm cluster is specified in rancher.  Rancher imports cluster.
+2) Precondition: Swarm cluster already exists.  User will have to provide the specifications for the existing swarm cluster for rancher to import the cluster information.
 
 TODO
 
 ## Scheduler
 We continue to use the swarm scheduler for now and potentially plug in our own scheduler in the future if necessary.  (Once again, I've seen several discussions or pull requests around this area since last week).
+
+## Failures and changes
+
+### Swarm server goes down
+TODO
+
+### Swarm cluster changes beneath cattle
+Cattle will have to poll the swarm cluster periodically to pull in cluster changes
 
 ## Import feature
 We've decided this should be implemented in a subsequent phase.  But I don't think this should be very difficult.  The user would just have to provide the specifications for the swarm server (the most important part being the discovery mechanism used).  Cattle can then make a call to the swarm server:
