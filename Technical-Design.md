@@ -3,7 +3,15 @@ Swarm is basically a clustering solution for docker.  Different discovery mechan
 
 Although there are multiple discovery mechanisms, both the swarm server and agent must agree on the discovery service used.
 
-**Swarm agents** don’t need to be installed on the same host as the docker daemon it’s monitoring.  They basically register the docker daemon to the cluster using the same discovery mechanism (hosted discovery server, etcd, etc…) as the swarm server.  From empirical usage, it doesn't even look like the swarm agent needs to continue running.  It does take an optional heartbeat, except the loop for the heartbeat just constantly re-registers the docker daemon to the cluster.  However, I haven't seen any place where the docker daemon is de-registered from the cluster.
+**Swarm agents** don’t need to be installed on the same host as the docker daemon it’s monitoring.  They basically register the docker daemon to the cluster using the same discovery mechanism (hosted discovery server, etcd, etc…) as the swarm server.  From empirical usage, it doesn't look like the swarm agent needs to continue running (at least for the hosted discovery service).
+
+For example:
+
+The swarm agent that registered the following docker daemon hasn't been running for a long while now, but the hosted service still reports the docker daemon as being part of the cluster.
+
+https://discovery-stage.hub.docker.com/v1/clusters/0e9911cb7a8bf65d2f61fbe8b9d13ea6
+
+The swarm agent take an optional heartbeat, except the loop for the heartbeat just constantly re-registers the docker daemon to the cluster.  I haven't seen any place where the docker daemon is de-registered from the cluster.  I haven't examined the code for the other discovery mechanisms yet.
 
 **Swarm server** consults with the discovery service to monitor whether docker daemon nodes are up or down.
 
@@ -30,14 +38,19 @@ I'll have to revisit this again since last week, this feature wasn't working for
 ## API and workflow
 TODO
 
+## UI
+TODO
+
 ## Swarm server deployment
 TODO
 
 ## Use cases
 1) Precondition: No swarm cluster currently exists.  Swarm cluster is newly configured, deployed, and managed by rancher.
+
 TODO
 
 2) Precondition: Swarm cluster already exists.  Existing swarm cluster is specified in rancher.  Rancher imports cluster.
+
 TODO
 
 ## Scheduler
