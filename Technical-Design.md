@@ -46,7 +46,14 @@ May potentially add these as nullable fields to "swarm_cluster" resource or crea
 ## API and workflow
 
 /v1/swarmclusters
-* POST (precondition: a host needs to be created first.  deploys swarm server to host and starts it up)
+* POST
+ * precondition: a host needs to be created first
+ * If no discovery_spec is specified, we can default to either:
+    * the hosted service in which case we call "swarm create" which basically does an HTTP post to get back a unique *token* (seems like a security risk since there's no auth for this)
+    * or we generate a flat file config referenced by the swarm server
+    * or we restart the swarm server with an inline list (doesn't seem like this would scale well)
+ * deploy swarm server via rancher-agent optionally copying the cacert, cert, and key files to host
+ * starts swarm server discovery_spec and optional TLS parameters
 * DELETE (since a swarmcluster has a host, this will just delete the swarm cluster but keep the host.  it will also delete all the swarmclusterhostmaps associated with this swarmcluster)
 
 /v1/swarmclusterhostmaps
@@ -56,13 +63,19 @@ May potentially add these as nullable fields to "swarm_cluster" resource or crea
 ## UI
 
 ### Swarm cluster creation
-This really depends on how we want to do the UI.  API will still have to create a *host* first and then create a *swarmcluster*
+(NOTE: This is very dependent on how the UI flow is)
+
+UI will have to make the following API calls:
+ 1. Create *host*
+ 2. (Optional) Create resource storing the cacert, cert, and key
+ 3. Create *swarmcluster*
+ 4. Not sure if we want to auto-activate it or not
 
 TBD: Do we want bulk registration (or updates) of swarm nodes?
 
 ### Gathering data for displaying in UI
 
-TBD
+TBD: Very dependent on how the UI looks like
 
 ### Deploy container
 When we deploy a container on a host that is also a swarm server, we'll have to specify whether to:
