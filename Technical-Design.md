@@ -36,9 +36,12 @@ _TBD: Extend "container" resource or add a new flag to it to specify the rancher
 
 ### TLS
 May potentially add these as nullable fields to "swarm_cluster" resource:
-**cacert**, **cert**, and **key** (Last week, this feature wasn't working in swarm.  I've seen some pull request and discussions since.  I think the current plan is these certs and key should be the same used across all the docker daemons in the cluster.  TODO: I still need to look at how we handle certs and keys elsewhere in cattle).
 
-I'll have to revisit this again since last week, this feature wasn't working for me.  I've seen some pull requests that might have fixed this since.
+*cacert
+*cert
+*key
+
+(Last week, this feature wasn't working in swarm.  I've seen some pull request and discussions since.  I think the current plan is these certs and key should be the same used across all the docker daemons in the cluster.  TODO: I still need to look at how we handle certs and keys elsewhere in cattle).
 
 ## API and workflow
 TODO!
