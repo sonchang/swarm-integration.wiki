@@ -32,8 +32,6 @@ Since new discovery mechanisms are being added (zookeeper was newly added since 
 
 **port** will be the listening port for the swarm server.
 
-TODO: Will likely create new **swarm_container** resource that extends **container** resource to include generic "constraint" specifications used when executing a docker run in a swarm cluster.  Will basically be the value used in the _--constraint_ parameter.
-
 ### TLS
 May potentially add these as nullable fields to "swarm_cluster" resource:
 **cacert**, **cert**, and **key** (Last week, this feature wasn't working in swarm.  I've seen some pull request and discussions since.  I think the current plan is these certs and key should be the same used across all the docker daemons in the cluster.  TODO: I still need to look at how we handle certs and keys elsewhere in cattle).
@@ -51,18 +49,14 @@ TODO!
 * POST
 * DELETE
 
-/v1/swarmcontainers
-* POST
-* DELETE
-
 ## UI
 When we deploy a container on a host that is also a swarm server, we'll have to specify whether to:
 1) deploy to this specific host
 * Create **container** resource (existing flow that connects the docker daemon running on the host)
 
 2) or deploy to the swarm server (with optional constraint specification)
-* Create **swarm_container** resource
-* Still execute "docker" like in #1, except with the -H parameter pointing to the swarm server and with the optional --constraint specification 
+* Create **container** resource with optional constraint environment variable
+* Still execute "docker" like in #1, except with the -H parameter pointing to the swarm server
 
 ## Swarm server deployment
 We will dockerize the swarm server and deploy it similar to the network agent. [TODO: Provide more details]
