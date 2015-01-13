@@ -35,7 +35,7 @@ Since new discovery mechanisms are being added (zookeeper was newly added since 
 _TBD: Extend "container" resource or add a new flag to it to specify the rancher agent to execute in the swarm server._
 
 ### TLS
-May potentially add these as nullable fields to "swarm_cluster" resource:
+May potentially add these as nullable fields to "swarm_cluster" resource or create a new resource for this (I'm leaning towards creating a new resource for this and have an optional reference to it from swarm_cluster):
 
 * cacert
 * cert
