@@ -1,3 +1,5 @@
+Disclaimer: This is still a work in progress and is subject to change.
+
 ## Background
 Swarm is basically a clustering solution for docker.  Different discovery mechanisms can be used to specify the list of docker daemons (etcd, consul, zookeeper, flat file, inline, or swarm's hosted service).  The swarm server basically acts as a proxy and multiplexer for the docker daemons in the cluster.  Using a scheduler and different resource constraint specifications, the swarm server decides which docker daemon to deploy a container to if possible.  It also wraps the existing docker API and commands introducing a couple new APIs and modifying some API responses.
 
@@ -30,10 +32,11 @@ Since new discovery mechanisms are being added (zookeeper was newly added since 
 
 **port** will be the listening port for the swarm server.
 
-TODO: Will likely create new **swarm_container** resource that extends **container** resource to include generic "constraint" specifications used when executing a docker run in a swarm cluster.
+TODO: Will likely create new **swarm_container** resource that extends **container** resource to include generic "constraint" specifications used when executing a docker run in a swarm cluster.  Will basically be the value used in the _--constraint_ parameter.
 
 ### TLS
-**cacert**, **cert**, and **key** can potentially be stored in the "data" field (I'll have to double check but I think since last week, I've seen some discussion were these certs and key should be the same used across all the docker daemons in the cluster)
+May potentially add these as nullable fields to "swarm_cluster" resource:
+**cacert**, **cert**, and **key** (Last week, this feature wasn't working in swarm.  I've seen some pull request and discussions since.  I think the current plan is these certs and key should be the same used across all the docker daemons in the cluster.  TODO: I still need to look at how we handle certs and keys elsewhere in cattle).
 
 I'll have to revisit this again since last week, this feature wasn't working for me.  I've seen some pull requests that might have fixed this since.
 
@@ -76,7 +79,7 @@ TODO
 ## Scheduler
 We continue to use the swarm scheduler for now and potentially plug in our own scheduler in the future if necessary.  (Once again, I've seen several discussions or pull requests around this area since last week).
 
-## Failures and changes
+## Failures and other scenarios
 
 ### Swarm server goes down
 TODO
