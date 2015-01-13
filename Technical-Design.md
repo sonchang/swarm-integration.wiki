@@ -30,7 +30,7 @@ Since new discovery mechanisms are being added (zookeeper was newly added since 
 
 **port** will be the listening port for the swarm server.
 
-TODO: Will likely create **swarm_container** resource that extends **container** resource to include generic "constraint" specifications.
+TODO: Will likely create new **swarm_container** resource that extends **container** resource to include generic "constraint" specifications used when executing a docker run in a swarm cluster.
 
 ### TLS
 **cacert**, **cert**, and **key** can potentially be stored in the "data" field (I'll have to double check but I think since last week, I've seen some discussion were these certs and key should be the same used across all the docker daemons in the cluster)
@@ -38,18 +38,28 @@ TODO: Will likely create **swarm_container** resource that extends **container**
 I'll have to revisit this again since last week, this feature wasn't working for me.  I've seen some pull requests that might have fixed this since.
 
 ## API and workflow
-/v1/swarmclusters:
-* CREATE
+TODO!
+
+/v1/swarmclusters
+* POST
 * DELETE
 
 /v1/swarmclusterhostmaps
-* CREATE
+* POST
 * DELETE
 
-If we do a docker run on a host that is also a swarm server, we'll have to specify whether to run within that host or within the swarm cluster.  
+/v1/swarmcontainers
+* POST
+* DELETE
 
 ## UI
-TODO
+When we deploy a container on a host that is also a swarm server, we'll have to specify whether to:
+1) deploy to this specific host
+* Create **container** resource (existing flow that connects the docker daemon running on the host)
+
+2) or deploy to the swarm server (with optional constraint specification)
+* Create **swarm_container** resource
+* Still execute "docker" like in #1, except with the -H parameter pointing to the swarm server and with the optional --constraint specification 
 
 ## Swarm server deployment
 We will dockerize the swarm server and deploy it similar to the network agent. [TODO: Provide more details]
