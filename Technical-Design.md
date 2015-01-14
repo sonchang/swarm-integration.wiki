@@ -45,11 +45,25 @@ _TBD: Extend "container" resource or add a new flag to it to specify the rancher
  * starts swarm server discovery_spec and optional TLS parameters
 * DELETE (since a swarmcluster has a host, this will just delete the swarm cluster but keep the host.  it will also delete all the swarmclusterhostmaps associated with this swarmcluster)
 
-/v1/clusters?action=add
+/v1/clusters/1h5/?action=add
+
+passing in:
+
+    {
+      "host": "1h4"
+    }
+
 * creates *clusterhostmap* instance
 * registers docker daemon node to swarm server using the same discovery mechanism specified by cluster
 
-/v1/clusters?action=remove
+/v1/clusters/1h5/?action=remove
+
+passing in:
+
+    {
+      "host": "1h4"
+    }
+
 * deletes *clusterhostmap* instance
 * de-registers docker daemon node from swarm server using the same discovery mechanism specified by swarmcluster)
 
