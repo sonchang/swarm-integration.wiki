@@ -37,7 +37,6 @@ _TBD: Extend "container" resource or add a new flag to it to specify the rancher
 
 /v1/clusters
 * POST
- * precondition: a host needs to be created first
  * If no discovery_spec is specified, we can default to either:
     * the hosted service in which case we call "swarm create" which basically does an HTTP post to get back a unique *token* (seems like a security risk since there's no auth for this)
     * or we generate a flat file config referenced by the swarm server
