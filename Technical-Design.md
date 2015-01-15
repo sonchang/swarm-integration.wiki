@@ -33,17 +33,19 @@ Since new discovery mechanisms are being added (zookeeper was newly added since 
 
 _TBD: Extend "container" resource or add a new flag to it to specify the rancher agent to execute in the swarm server._
 
-## API and workflow
+### API and life-cycle
 
 /v1/clusters
-* POST
- * If no discovery_spec is specified, we can default to either:
-    * the hosted service in which case we call "swarm create" which basically does an HTTP post to get back a unique *token* (seems like a security risk since there's no auth for this)
-    * or we generate a flat file config referenced by the swarm server
-    * or we restart the swarm server with an inline list (doesn't seem like this would scale well)
- * deploy swarm server via rancher-agent optionally copying the cacert, cert, and key files to host
- * starts swarm server discovery_spec and optional TLS parameters
-* DELETE (since a swarmcluster has a host, this will just delete the swarm cluster but keep the host.  it will also delete all the swarmclusterhostmaps associated with this swarmcluster)
+
+* *CREATE* : Go swarm handler will register and listen to this event.  It will check the value of discoverySpec.  If no value is specified, it will make a call out to the swarm binary to get a new cluster token (used by the hosted service discovery service).  This external call ("swarm create") basically does an HTTP post to get back a unique *token* (seems like a security risk since there's no auth for this).
+
+* *ACTIVATE* : Go swarm handler will register and listen to this event.  It will send an event to the rancher-agent to pull down the swarm server container passing in the "discoverySpec" and "port" and optionally the TLS cert+key files.
+
+* *DEACTIVATE* : TBD whether to have this step.  I suppose this can send an event to the agent to stop the swarm server process.
+
+* *REMOVE* : Go swarm handler will register and listen to this event.  It will send an event to the rancher-agent to remove the swarm server container.
+
+* *PURGE* : Default behavior (possibly cascade the deletes for clusterhostmap instances)
 
 /v1/clusters/1h5/?action=add
 
@@ -54,7 +56,6 @@ passing in:
     }
 
 * creates *clusterhostmap* instance
-* registers docker daemon node to swarm server using the same discovery mechanism specified by cluster
 
 /v1/clusters/1h5/?action=remove
 
@@ -65,7 +66,11 @@ passing in:
     }
 
 * deletes *clusterhostmap* instance
-* de-registers docker daemon node from swarm server using the same discovery mechanism specified by swarmcluster)
+
+clusterhostmap lifecycle:
+
+* *CREATE* : requested -> creating -> created.  Go swarm handler will register and listen to this event.  Send event to rancher-agent to register docker daemon node to swarm server using the same discovery mechanism specified by cluster.
+* *REMOVE* : created -> removing -> removed.  Go swarm handler will register and listen to this event.  Send event to rancher-agent to de-registers docker daemon node from swarm server using the same discovery mechanism specified by swarmcluster)
 
 ## UI
 
