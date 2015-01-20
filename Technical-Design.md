@@ -69,8 +69,8 @@ passing in:
 
 clusterhostmap lifecycle:
 
-* *CREATE* : requested -> creating -> created.  Go swarm handler will register and listen to this event.  Send event to rancher-agent to register docker daemon node to swarm server using the same discovery mechanism specified by cluster.
-* *REMOVE* : created -> removing -> removed.  Go swarm handler will register and listen to this event.  Send event to rancher-agent to de-registers docker daemon node from swarm server using the same discovery mechanism specified by swarmcluster)
+* *CREATE* : requested -> creating -> created.  Go swarm handler will register and listen to this event.  Send event to rancher-agent to register docker daemon node to swarm server using the same discovery mechanism specified by cluster.  Payload will include the "discoverySpec".
+* *REMOVE* : created -> removing -> removed.  Go swarm handler will register and listen to this event.  Send event to rancher-agent to de-registers docker daemon node from swarm server using the same discovery mechanism specified by swarmcluster).  Payload will include the "discoverySpec"
 
 ## UI
 
