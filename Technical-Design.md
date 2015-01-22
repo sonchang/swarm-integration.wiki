@@ -74,22 +74,24 @@ clusterhostmap lifecycle:
 
 ## UI
 
-### Swarm cluster creation
-(NOTE: This is very dependent on how the UI flow is)
+### 1) Make host into a cluster
+**Precondition**: Host has already been registered via running the rancher-agent and registering with cattle.
 
-UI will have to make the following API calls:
- 1. Create *host*
- 2. (Optional) Create resource storing the cacert, cert, and key
- 3. Create *swarmcluster*
- 4. Not sure if we want to auto-activate it or not
+1. (Optional) Create resource storing the cacert, cert, and key
+2. Create **swarmcluster** providing:
+   * discoverySpec
+   * port that cluster server will run on
+   * TLS reference used for cluster server to connect to docker daemons (optional)
+3. Not sure if we want to auto-activate it or not
 
 TBD: Do we want bulk registration (or updates) of swarm nodes?
 
-### Gathering data for displaying in UI
+### 2) Add host to existing cluster
 
-TBD: Very dependent on how the UI looks like
+1. Example API call:
+   /v1/clusters/1h5/?action=add _(where payload has the host ID.  See API above for reference)_
 
-### Deploy container
+### 3) Deploy container
 When we deploy a container on a host that is also a swarm server, we'll have to specify whether to:
 
 1) deploy to this specific host
