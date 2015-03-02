@@ -39,6 +39,7 @@ extendedKeyUsage = clientAuth,serverAuth
 
 Start swarm server:
 > In my POC, I decided to use nodes:// as the discovery mechanism (which is just passing all the cluster info in the commandline)
+
 > I've also created a new docker image that pulls down the certificate data from cattle and starts up the swarm process
 
 sudo swarm manage nodes://104.154.43.165:2376,146.148.88.40:2376 --tlsverify --tlscacert=ca.crt --tlscert=swarm.crt --tlskey=swarm.key --host=127.0.0.1:9000 &
