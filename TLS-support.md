@@ -10,11 +10,31 @@ Summary of plan:
 - When a container is deployed to a cluster, the python-agent connects to the swarm server using the client cert
 
 ## Discussion questions and remaining tasks
-* TBD: Do we generate this CA upon cattle server startup?  We may want to add a flag in the 'certificates' resource for indicating whether it's the CA or not.
+### Modifications to certificates data/resource model
 
-* Currently, in cattle, we have a 'certificateId' field on the 'cluster' resource.  We'll probably want to move this field into the parent 'host' resource since each individual host will need its own server certificate (used in socat).  So we have the following:
-   host -> certificate (cert, key, and cacert will be used when starting up socat)
-   cluster -> certificate (cert, key, and cacert will be used when starting up swarm manage server)
+Current:
+
+    * 'certificate' resource has 3 String fields: 'certChain', 'cert', 'key'
+    * 'cluster' resource has a 'certificateId' reference to a certificate resource
+
+Proposed:
+
+    * 'certificate' resource will have 2 String fields: 'cert' and 'key'.  
+      And a 'ca' field which is a reference to another certificate resource.
+      If the 'ca' field is null, we assume this certificate is the CA.
+
+    * Move the 'certificateId' to the 'host' resource since we'll need to keep track of
+      certificates on a per host basis.
+           * host:certificate (cert, key, and ca will be used when starting up socat)
+           * cluster:certificate (cert, key, and ca will be used when starting up swarm manage server)
+
+    * 'cluster' resource will need another field (possibly 'clientCertificateId') to use when
+      connecting to the swarm server
+
+    * In the 'cluster' resource, possibly expose the 'managingHostId' field so the user can override this.
+      We'll probably still continue to have the cattle server manage this.
+
+* TBD: Do we generate this CA upon cattle server startup?  We may want to add a flag in the 'certificates' resource for indicating whether it's the CA or not.
 
 * Any security aspect of just storing all these certs in the DB?
 
@@ -55,7 +75,7 @@ Start swarm server:
 
 > I've also created a new docker image that pulls down the certificate data from cattle and starts up the swarm process
 
-sudo swarm manage nodes://104.154.43.165:2376,146.148.88.40:2376 --tlsverify --tlscacert=ca.crt --tlscert=swarm.crt --tlskey=swarm.key --host=127.0.0.1:9000 &
+sudo swarm manage nodes://104.154.43.165:2376,146.148.88.40:2376 --tlsverify --tlscacert=ca.crt --tlscert=swarm.crt --tlskey=swarm.key --host=0.0.0.0:9000 &
 
 ## Client certificate generation
 1. openssl genrsa -out client.key 2048
@@ -64,4 +84,4 @@ sudo swarm manage nodes://104.154.43.165:2376,146.148.88.40:2376 --tlsverify --t
 extendedKeyUsage = clientAuth
 4. openssl x509 -req -days 365 -in client.csr -CA ca.crt -CAkey ca.key -CAcreateserial -out client.crt -extfile client.cnf
 
-docker -H tcp://127.0.0.1:9000 --tlsverify --tlscacert=ca.crt --tlscert=client.crt --tlskey=client.key ps
+docker -H tcp://104.154.43.165:9000 --tlsverify --tlscacert=ca.crt --tlscert=client.crt --tlskey=client.key ps
