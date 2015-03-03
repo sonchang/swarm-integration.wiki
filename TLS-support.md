@@ -4,10 +4,10 @@ Most docker daemon by default only expose the local linux socket /var/run/docker
 However, swarm requires a TCP connection to connect to the docker daemons within the cluster.  Also, exposing a TCP port without TLS enabled is a big security risk.
 
 Summary of plan:
-- Generate certificate authority (CA) cert to be used for all certificate generation (socat/docker daemon, swarm server, and client)
-- When a host is added to a cluster, we can deploy a container to that host.  That container would run socat with the necessary server cert.  socat will expose a TLS enabled port (2377) for /var/run/docker.sock
-- When a cluster is activated, we deploy a container to the managing host for the cluster.  This container would run the swarm server using the swarm cert.
-- When a container is deployed to a cluster, the python-agent connects to the swarm server using the client cert
+* Generate certificate authority (CA) cert to be used for all certificate generation (socat/docker daemon, swarm server, and client)
+* When a host is added to a cluster, we can deploy a container to that host.  That container would run socat with the necessary server cert.  socat will expose a TLS enabled port (2377) for /var/run/docker.sock
+* When a cluster is activated, we deploy a container to the managing host for the cluster.  This container would run the swarm server using the swarm cert.
+* When a container is deployed to a cluster, the python-agent connects to the swarm server using the client cert
 
 ## Discussion questions and remaining tasks
 ### Modifications to certificates data/resource model
@@ -34,7 +34,9 @@ Proposed:
     * In the 'cluster' resource, possibly expose the 'managingHostId' field so the user can override this.
       We'll probably still continue to have the cattle server manage this.
 
-* TBD: Do we generate this CA upon cattle server startup?  We may want to add a flag in the 'certificates' resource for indicating whether it's the CA or not.
+### Questions
+
+* TBD: Do we generate this CA upon cattle server startup? _Follow up question_: Do we want to deploy socat for all hosts regardless of whether the host is in a cluster or not?
 
 * Any security aspect of just storing all these certs in the DB?
 
