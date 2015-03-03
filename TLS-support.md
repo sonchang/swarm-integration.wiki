@@ -5,11 +5,24 @@ However, swarm requires a TCP connection to connect to the docker daemons within
 
 Summary of plan:
 - Generate certificate authority (CA) cert to be used for all certificate generation (socat/docker daemon, swarm server, and client)
-- When a host is added to a cluster, we can deploy a container to that host.  That container would run socat with the necessary server cert.  socat will expose a TLS enabled port (2376) for /var/run/docker.sock
+- When a host is added to a cluster, we can deploy a container to that host.  That container would run socat with the necessary server cert.  socat will expose a TLS enabled port (2377) for /var/run/docker.sock
 - When a cluster is activated, we deploy a container to the managing host for the cluster.  This container would run the swarm server using the swarm cert.
 - When a container is deployed to a cluster, the python-agent connects to the swarm server using the client cert
 
+## Discussion questions and remaining tasks
+* TBD: Do we generate this CA upon cattle server startup?  We may want to add a flag in the 'certificates' resource for indicating whether it's the CA or not.
+
+* Currently, in cattle, we have a 'certificateId' field on the 'cluster' resource.  We'll probably want to move this field into the parent 'host' resource since each individual host will need its own server certificate (used in socat).  So we have the following:
+   host -> certificate (cert, key, and cacert will be used when starting up socat)
+   cluster -> certificate (cert, key, and cacert will be used when starting up swarm manage server)
+
+* Any security aspect of just storing all these certs in the DB?
+
+* Should we use port 2377 for socat so we don't interfere with boot2docker, rancheros, and other systems that auto-generates certs?
+
+
 ## Certificate Authority (CA) generation
+
 1. openssl genrsa -aes256 -out ca.key 2048
 2. openssl req -new -x509 -days 365 -key ca.key -sha256 -out ca.crt
 
@@ -48,7 +61,5 @@ sudo swarm manage nodes://104.154.43.165:2376,146.148.88.40:2376 --tlsverify --t
 1. openssl genrsa -out client.key 2048
 2. openssl req -subj '/CN=client' -new -key client.key -out client.csr
 3. openssl x509 -req -days 365 -in client.csr -CA ca.crt -CAkey ca.key -CAcreateserial -out client.crt
-(Examining my current client.crt, it looks like I use the "extendedKeyUsage = clientAuth,serverAuth" line but I don't think this is necessary)
 
 docker -H tcp://127.0.0.1:9000 --tlsverify --tlscacert=ca.crt --tlscert=client.crt --tlskey=client.key ps
-
