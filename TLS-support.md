@@ -60,6 +60,8 @@ sudo swarm manage nodes://104.154.43.165:2376,146.148.88.40:2376 --tlsverify --t
 ## Client certificate generation
 1. openssl genrsa -out client.key 2048
 2. openssl req -subj '/CN=client' -new -key client.key -out client.csr
-3. openssl x509 -req -days 365 -in client.csr -CA ca.crt -CAkey ca.key -CAcreateserial -out client.crt
+3. Create the following file (client.cnf):
+extendedKeyUsage = clientAuth
+4. openssl x509 -req -days 365 -in client.csr -CA ca.crt -CAkey ca.key -CAcreateserial -out client.crt -extfile client.cnf
 
 docker -H tcp://127.0.0.1:9000 --tlsverify --tlscacert=ca.crt --tlscert=client.crt --tlskey=client.key ps
